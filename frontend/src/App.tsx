@@ -40,7 +40,7 @@ export const App: React.FC = () => {
                 <Route
                   path="/library"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireStudent={true}>
                       <LibraryPage />
                     </ProtectedRoute>
                   }
@@ -48,7 +48,7 @@ export const App: React.FC = () => {
                 <Route
                   path="/checkout"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireStudent={true}>
                       <CheckoutPage />
                     </ProtectedRoute>
                   }
@@ -56,7 +56,7 @@ export const App: React.FC = () => {
                 <Route
                   path="/orders"
                   element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireStudent={true}>
                       <OrderHistoryPage />
                     </ProtectedRoute>
                   }

@@ -47,8 +47,14 @@ export const LoginPage: React.FC = () => {
 
     setLoading(true);
     try {
-      await login({ email: email.trim(), password });
-      navigate(redirectPath, { replace: true });
+      const loggedInUser = await login({ email: email.trim(), password });
+      if (loggedInUser.role === 'ADMIN') {
+        const adminTarget = redirectPath.startsWith('/admin') ? redirectPath : '/admin/curriculum';
+        navigate(adminTarget, { replace: true });
+      } else {
+        const studentTarget = redirectPath.startsWith('/admin') ? '/' : redirectPath;
+        navigate(studentTarget, { replace: true });
+      }
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response) {
         const data = err.response.data;

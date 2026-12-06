@@ -320,11 +320,11 @@ export const ProductDetailPage: React.FC = () => {
                     <span>Manage & Edit in Admin Panel</span>
                   </Link>
                   <Link
-                    to="/library"
+                    to="/admin/curriculum"
                     className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-2xl transition flex items-center justify-center space-x-2 text-sm"
                   >
                     <BookOpen className="w-4 h-4" />
-                    <span>Preview in Content Library</span>
+                    <span>Manage Chapters & PDFs</span>
                   </Link>
                 </div>
               ) : (

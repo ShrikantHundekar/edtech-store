@@ -30,9 +30,33 @@ export const CartPage: React.FC = () => {
     payableInr,
   } = useCart();
 
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [couponInput, setCouponInput] = useState<string>('');
+
+  if (isAdmin) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20 text-center">
+        <div className="bg-white rounded-3xl border border-purple-100 p-8 shadow-sm">
+          <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+            🛡️
+          </div>
+          <h2 className="text-2xl font-extrabold text-slate-900">Student-Only Feature</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            The shopping cart and checkout flows are strictly reserved for Student purchases. Use the Admin Panel to manage products and pricing.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link
+              to="/admin/products"
+              className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm transition"
+            >
+              Go to Products & Pricing
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();

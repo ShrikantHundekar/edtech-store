@@ -39,6 +39,23 @@ const processQueue = (error: Error | null, token: string | null = null) => {
   failedQueue = [];
 };
 
+const clearStoredAuth = () => {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+  localStorage.removeItem('user_profile');
+};
+
+const retryWithoutAuthIfPublic = (originalRequest: InternalAxiosRequestConfig, fallbackError: unknown) => {
+  const url = originalRequest.url || '';
+  if (url.includes('/auth/me/') || url.includes('/auth/logout/')) {
+    return Promise.reject(fallbackError);
+  }
+  if (originalRequest.headers) {
+    delete originalRequest.headers.Authorization;
+  }
+  return api(originalRequest);
+};
+
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -62,7 +79,10 @@ api.interceptors.response.use(
             }
             return api(originalRequest);
           })
-          .catch((err) => Promise.reject(err));
+          .catch((queueErr) => {
+            originalRequest._retry = true;
+            return retryWithoutAuthIfPublic(originalRequest, queueErr);
+          });
       }
 
       originalRequest._retry = true;
@@ -71,10 +91,9 @@ api.interceptors.response.use(
       const refreshToken = localStorage.getItem('refresh_token');
       if (!refreshToken) {
         isRefreshing = false;
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        localStorage.removeItem('user_profile');
-        return Promise.reject(error);
+        clearStoredAuth();
+        processQueue(error, null);
+        return retryWithoutAuthIfPublic(originalRequest, error);
       }
 
       try {
@@ -93,10 +112,8 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as Error, null);
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        localStorage.removeItem('user_profile');
-        return Promise.reject(refreshError);
+        clearStoredAuth();
+        return retryWithoutAuthIfPublic(originalRequest, refreshError);
       } finally {
         isRefreshing = false;
       }

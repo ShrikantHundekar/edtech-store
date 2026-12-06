@@ -25,7 +25,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   const [items, setItems] = useState<number[]>(() => {
     try {
       const stored = localStorage.getItem('cart_items');
@@ -49,7 +49,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Server-authoritative Cart Recalculation
   const refreshCart = useCallback(async () => {
-    if (items.length === 0) {
+    if (isAdmin || items.length === 0) {
       setCartData(null);
       setCoupon(null);
       setError(null);
@@ -103,12 +103,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoading(false);
     }
-  }, [items, coupon]);
+  }, [items, coupon, isAdmin]);
 
   // Recalculate whenever items change or authentication status updates
   useEffect(() => {
     refreshCart();
-  }, [items.length, isAuthenticated]);
+  }, [items.length, isAuthenticated, isAdmin]);
 
   const addToCart = (productId: number) => {
     if (!items.includes(productId)) {

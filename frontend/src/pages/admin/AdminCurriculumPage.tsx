@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useTransition } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -304,9 +305,24 @@ export const AdminCurriculumPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <span className="text-xs font-black uppercase tracking-widest text-purple-600 bg-purple-50 px-3 py-1 rounded-full">
-            Admin Management Console
-          </span>
+          <div className="flex items-center space-x-3">
+            <span className="text-xs font-black uppercase tracking-widest text-purple-600 bg-purple-50 px-3 py-1 rounded-full">
+              Admin Management Console
+            </span>
+            <span className="text-slate-300">|</span>
+            <Link
+              to="/admin/products"
+              className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
+            >
+              Products & Pricing &rarr;
+            </Link>
+            <Link
+              to="/admin/banners"
+              className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
+            >
+              Hero Banners &rarr;
+            </Link>
+          </div>
           <h1 className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
             Curriculum Structure Management
           </h1>

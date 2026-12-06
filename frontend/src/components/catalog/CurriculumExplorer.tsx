@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { bannerService } from '../../services/bannerService';
 import type { PromoBanner } from '../../types/banner';
+import { useAuth } from '../../context/AuthContext';
 
 interface CurriculumExplorerProps {
   initialSubjectId?: number;
@@ -31,6 +32,7 @@ export const CurriculumExplorer: React.FC<CurriculumExplorerProps> = ({
   initialChapterId,
 }) => {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   // Hierarchy Data States
   const [boards, setBoards] = useState<Board[]>([]);
@@ -489,11 +491,13 @@ export const CurriculumExplorer: React.FC<CurriculumExplorerProps> = ({
                     {ch.is_free_sample ? (
                       <button
                         type="button"
-                        onClick={() => navigate(`/library?chapter_id=${ch.id}&sample=true`)}
+                        onClick={() =>
+                          navigate(isAdmin ? '/admin/curriculum' : `/library?chapter_id=${ch.id}&sample=true`)
+                        }
                         className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-400 text-amber-950 font-bold text-xs shadow-xs hover:bg-amber-300 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-800" />
-                        <span>Read Free Sample</span>
+                        <span>{isAdmin ? 'Manage in Curriculum' : 'Read Free Sample'}</span>
                       </button>
                     ) : (
                       <button

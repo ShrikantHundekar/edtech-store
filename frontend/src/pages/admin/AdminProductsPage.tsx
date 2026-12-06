@@ -173,6 +173,12 @@ export const AdminProductsPage: React.FC = () => {
                 >
                   Curriculum Tree &rarr;
                 </Link>
+                <Link
+                  to="/admin/banners"
+                  className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
+                >
+                  Hero Banners &rarr;
+                </Link>
               </div>
               <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1 flex items-center space-x-2">
                 <span>Products & Pricing Configuration</span>

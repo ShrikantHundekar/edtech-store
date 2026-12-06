@@ -27,7 +27,9 @@ export const ProfilePage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{user.full_name || 'Student'}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+                  {user.full_name || (isAdmin ? 'Administrator' : 'Student')}
+                </h1>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                     isAdmin
@@ -65,7 +67,9 @@ export const ProfilePage: React.FC = () => {
 
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-slate-100">
-              <span className="text-sm font-medium text-slate-500">Student ID</span>
+              <span className="text-sm font-medium text-slate-500">
+                {isAdmin ? 'Admin ID' : 'Student ID'}
+              </span>
               <span className="text-sm font-semibold text-slate-900 mt-1 sm:mt-0 font-mono">#{user.id}</span>
             </div>
 
@@ -156,6 +160,20 @@ export const ProfilePage: React.FC = () => {
                 </div>
                 <h3 className="mt-4 font-bold text-indigo-950">Products & Pricing</h3>
                 <p className="text-xs text-indigo-700/80 mt-1">Configure passes, subject packs, and commercial rates.</p>
+              </Link>
+
+              <Link
+                to="/admin/banners"
+                className="block p-5 bg-gradient-to-br from-amber-50 to-white border border-amber-200 rounded-2xl shadow-sm hover:shadow-md hover:border-amber-300 transition-all group"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm">
+                    <Shield className="w-5 h-5" />
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-amber-400 group-hover:text-amber-700 group-hover:translate-x-1 transition-all" />
+                </div>
+                <h3 className="mt-4 font-bold text-amber-950">Hero Banners</h3>
+                <p className="text-xs text-amber-700/80 mt-1">Customize homepage promotional hero cards and CTAs.</p>
               </Link>
             </>
           )}
