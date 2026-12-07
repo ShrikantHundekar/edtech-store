@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Loader2,
@@ -11,6 +11,9 @@ import {
   GraduationCap,
   Calendar,
   Gift,
+  UploadCloud,
+  FileText,
+  Trash2,
 } from 'lucide-react';
 import type { Product, ProductType } from '../../types/product';
 import type { Board, ClassLevel, Subject, Chapter } from '../../types/catalog';
@@ -20,7 +23,7 @@ import { adminProductService, type AdminProductInput } from '../../services/admi
 interface ProductFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (uploadedLesson?: boolean) => void;
   productToEdit?: Product | null;
 }
 
@@ -43,6 +46,15 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [subjectId, setSubjectId] = useState<number | ''>('');
   const [chapterId, setChapterId] = useState<number | ''>('');
 
+  // Lesson File (PDF) Upload States
+  const [lessonFile, setLessonFile] = useState<File | null>(null);
+  const [materialTitle, setMaterialTitle] = useState('');
+  const [uploadChapterId, setUploadChapterId] = useState<number | ''>('');
+  const [dragActive, setDragActive] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Dropdown options
   const [boards, setBoards] = useState<Board[]>([]);
   const [classes, setClasses] = useState<ClassLevel[]>([]);
@@ -58,6 +70,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     if (!isOpen) return;
 
     setError(null);
+    setFileError(null);
+    setLessonFile(null);
+    setMaterialTitle('');
+    setUploadProgress(0);
     loadInitialScopes();
 
     if (productToEdit) {
@@ -65,16 +81,18 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setTitle(productToEdit.title);
       setSlug(productToEdit.slug);
       setDescription(productToEdit.description || '');
+      const existingPaise = productToEdit.current_price_paise ?? productToEdit.price_paise ?? 0;
       setPriceRupees(
         productToEdit.product_type === 'FREE_SAMPLE'
           ? '0'
-          : (productToEdit.current_price_paise / 100).toString()
+          : (existingPaise / 100).toString()
       );
       setIsActive(productToEdit.is_active);
       setBoardId(productToEdit.board || '');
       setClassId(productToEdit.academic_class || '');
       setSubjectId(productToEdit.subject || '');
       setChapterId(productToEdit.chapter || '');
+      setUploadChapterId(productToEdit.chapter || '');
     } else {
       setProductType('CHAPTER_NOTES');
       setTitle('');
@@ -86,6 +104,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setClassId('');
       setSubjectId('');
       setChapterId('');
+      setUploadChapterId('');
     }
   }, [isOpen, productToEdit]);
 
@@ -120,16 +139,67 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     }
   }, [classId]);
 
-  // Load chapters when subject changes
+  // Load chapters when subject changes (also supports attaching lesson PDFs to Subject Packs/Passes)
   useEffect(() => {
     if (subjectId) {
       adminCatalogService.getChapters(Number(subjectId)).then(setChapters).catch(() => {});
+    } else if (productType === 'BUNDLE') {
+      // Allow picking any chapter when configuring a Custom Bundle
+      adminCatalogService.getChapters().then(setChapters).catch(() => {});
     } else {
       setChapters([]);
     }
-  }, [subjectId]);
+  }, [subjectId, productType]);
 
   if (!isOpen) return null;
+
+  const isChapterDirectProduct = productType === 'CHAPTER_NOTES' || productType === 'FREE_SAMPLE';
+  const effectiveUploadChapterId = isChapterDirectProduct ? chapterId : uploadChapterId;
+  const selectedChapterObj = chapters.find((ch) => ch.id === Number(effectiveUploadChapterId));
+
+  const validateAndSetLessonFile = (file: File) => {
+    setFileError(null);
+    const isPdfMime = file.type === 'application/pdf';
+    const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
+
+    if (!isPdfMime && !isPdfExt) {
+      setFileError(`Invalid file type "${file.name}". Only PDF documents (.pdf) are permitted.`);
+      setLessonFile(null);
+      return;
+    }
+
+    const maxSizeBytes = 25 * 1024 * 1024;
+    if (file.size > maxSizeBytes) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setFileError(`File size (${sizeMB}MB) exceeds the maximum allowed 25MB limit.`);
+      setLessonFile(null);
+      return;
+    }
+
+    setLessonFile(file);
+    if (!materialTitle.trim()) {
+      setMaterialTitle(file.name.replace(/\.pdf$/i, '').replace(/[-_]/g, ' '));
+    }
+  };
+
+  const handleLessonDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(true);
+    } else if (e.type === 'dragleave') {
+      setDragActive(false);
+    }
+  };
+
+  const handleLessonDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      validateAndSetLessonFile(e.dataTransfer.files[0]);
+    }
+  };
 
   // Real-time calculation helpers
   const numericRupees = parseFloat(priceRupees) || 0;
@@ -173,7 +243,13 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       return;
     }
 
+    if (lessonFile && !effectiveUploadChapterId) {
+      setError('Please select a target Chapter before uploading the attached lesson PDF file.');
+      return;
+    }
+
     setIsSubmitting(true);
+    setUploadProgress(0);
     try {
       const payload: AdminProductInput = {
         title: title.trim(),
@@ -188,13 +264,32 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         chapter: chapterId ? Number(chapterId) : null,
       };
 
-      if (productToEdit) {
-        await adminProductService.updateProduct(productToEdit.id, payload);
-      } else {
-        await adminProductService.createProduct(payload);
+      const savedProduct = productToEdit
+        ? await adminProductService.updateProduct(productToEdit.id, payload)
+        : await adminProductService.createProduct(payload);
+
+      let uploadedLesson = false;
+      if (lessonFile && effectiveUploadChapterId) {
+        try {
+          await adminCatalogService.uploadChapterPDF(
+            Number(effectiveUploadChapterId),
+            lessonFile,
+            materialTitle.trim() || savedProduct.title,
+            (progress) => setUploadProgress(progress)
+          );
+          uploadedLesson = true;
+        } catch (uploadErr: unknown) {
+          const uploadMsg =
+            (uploadErr as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+            'Failed to upload lesson PDF.';
+          setFileError(`Product "${savedProduct.title}" was saved, but lesson PDF upload failed: ${uploadMsg}`);
+          onSuccess(false);
+          setIsSubmitting(false);
+          return;
+        }
       }
 
-      onSuccess();
+      onSuccess(uploadedLesson);
       onClose();
     } catch (err: unknown) {
       const errResponse = (err as { response?: { data?: Record<string, unknown> } })?.response?.data;
@@ -429,6 +524,177 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                         </option>
                       ))}
                     </select>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Lesson File Upload Section (Admin Only) */}
+          <div className="bg-purple-50/60 p-4 rounded-xl border border-purple-200/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-purple-950 font-semibold text-sm">
+                <UploadCloud className="w-4 h-4 text-purple-600" />
+                <span>Lesson File Upload (Protected PDF)</span>
+              </div>
+              {selectedChapterObj && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-purple-700 border border-purple-200">
+                  {selectedChapterObj.materials_count ?? 0} existing file(s)
+                </span>
+              )}
+            </div>
+
+            {/* Optional Subject/Chapter selector when not directly chapter-scoped */}
+            {!isChapterDirectProduct && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {(productType === 'MONTHLY_PASS' || productType === 'ANNUAL_PASS') && (
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">
+                      Subject (for lesson PDF)
+                    </label>
+                    <select
+                      value={subjectId}
+                      disabled={!classId}
+                      onChange={(e) => {
+                        setSubjectId(e.target.value ? Number(e.target.value) : '');
+                        setUploadChapterId('');
+                      }}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                    >
+                      <option value="">Optional: Select Subject</option>
+                      {subjects.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Target Chapter for Lesson PDF (Optional)
+                  </label>
+                  <select
+                    value={uploadChapterId}
+                    disabled={productType !== 'BUNDLE' && !subjectId}
+                    onChange={(e) =>
+                      setUploadChapterId(e.target.value ? Number(e.target.value) : '')
+                    }
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                  >
+                    <option value="">Select Chapter to attach PDF</option>
+                    {chapters.map((ch) => (
+                      <option key={ch.id} value={ch.id}>
+                        Ch {ch.chapter_number}: {ch.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {fileError && (
+              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg flex items-start space-x-2 text-rose-700 text-xs">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{fileError}</span>
+              </div>
+            )}
+
+            {!lessonFile ? (
+              <div
+                onDragEnter={handleLessonDrag}
+                onDragLeave={handleLessonDrag}
+                onDragOver={handleLessonDrag}
+                onDrop={handleLessonDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all bg-white ${
+                  dragActive
+                    ? 'border-purple-600 bg-purple-50/70'
+                    : 'border-slate-300 hover:border-purple-400'
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      validateAndSetLessonFile(e.target.files[0]);
+                    }
+                  }}
+                  className="hidden"
+                />
+                <div className="flex items-center justify-center space-x-3">
+                  <div className="w-9 h-9 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                    <UploadCloud className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-slate-800">
+                      Click or drag &amp; drop lesson PDF here (Optional)
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Strictly <span className="font-semibold">.pdf</span> up to 25MB • Stored in protected storage
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5 bg-white p-3 rounded-xl border border-purple-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900 truncate">{lessonFile.name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {(lessonFile.size / (1024 * 1024)).toFixed(2)} MB • PDF
+                      </p>
+                    </div>
+                  </div>
+                  {!isSubmitting && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLessonFile(null);
+                        setFileError(null);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
+                      title="Remove selected PDF"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Lesson Material Title
+                  </label>
+                  <input
+                    type="text"
+                    value={materialTitle}
+                    onChange={(e) => setMaterialTitle(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="e.g. Chapter 1 Revision Notes PDF"
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+                  />
+                </div>
+
+                {isSubmitting && uploadProgress > 0 && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-bold text-purple-700">
+                      <span>Uploading lesson PDF...</span>
+                      <span>{uploadProgress}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-purple-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-purple-600 transition-all duration-200"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
                   </div>
                 )}
               </div>

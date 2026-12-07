@@ -444,13 +444,17 @@ export const AdminProductsPage: React.FC = () => {
       <ProductFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSuccess={() => {
+        onSuccess={(uploadedLesson) => {
           loadProducts();
           setFeedback({
             type: 'success',
             message: editingProduct
-              ? 'Product and pricing updated successfully.'
-              : 'Product created successfully.',
+              ? uploadedLesson
+                ? 'Product, pricing, and lesson PDF updated successfully.'
+                : 'Product and pricing updated successfully.'
+              : uploadedLesson
+                ? 'Product created and lesson PDF uploaded successfully.'
+                : 'Product created successfully.',
           });
         }}
         productToEdit={editingProduct}
