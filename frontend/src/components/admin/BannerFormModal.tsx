@@ -101,33 +101,33 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl my-8 overflow-hidden transform transition-all">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden transform transition-all">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-purple-900 to-indigo-900 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-purple-900 to-indigo-900 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 shrink-0">
               <Sparkles className="w-5 h-5 text-amber-300" />
             </div>
-            <div>
-              <h2 className="text-xl font-bold">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-bold truncate">
                 {bannerToEdit ? 'Modify Promo Banner' : 'Create New Promotional Banner'}
               </h2>
-              <p className="text-xs text-purple-200">
+              <p className="text-xs text-purple-200 truncate">
                 Customize hero pitch, pass call-to-actions, and class target
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-purple-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+            className="p-2 text-purple-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1">
           {error && (
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-3 text-rose-700 text-sm">
               <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -231,7 +231,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
               Color Theme Gradient
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {[
                 { label: 'Royal Purple', class: 'from-indigo-900 via-indigo-800 to-purple-900' },
                 { label: 'Ocean Blue', class: 'from-blue-900 via-indigo-800 to-cyan-900' },
@@ -262,7 +262,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
               </span>
               <h4 className="text-base font-bold">{title || 'Banner Headline'}</h4>
               <p className="text-xs text-indigo-100 mt-1 line-clamp-2">{description || 'Banner body description...'}</p>
-              <div className="mt-4 flex gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <span className="px-3 py-1.5 rounded-lg bg-white text-indigo-950 font-bold text-xs">
                   {monthlyText}
                 </span>

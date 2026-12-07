@@ -35,30 +35,31 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-in fade-in-50">
       <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
         {/* Modal Action Bar (Hidden when printing) */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between no-print">
-          <div className="flex items-center space-x-2">
-            <Receipt className="w-5 h-5 text-indigo-400" />
-            <span className="font-bold text-sm">Tax Invoice Preview</span>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-900 text-white flex items-center justify-between gap-2 no-print">
+          <div className="flex items-center space-x-2 min-w-0">
+            <Receipt className="w-5 h-5 text-indigo-400 shrink-0" />
+            <span className="font-bold text-sm truncate">Tax Invoice Preview</span>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <button
               onClick={handlePrint}
-              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-xs"
+              className="px-2.5 sm:px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 cursor-pointer shadow-xs"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Invoice</span>
+              <span className="hidden sm:inline">Print Invoice</span>
+              <span className="sm:hidden">Print</span>
             </button>
 
             <a
               href={invoiceUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition flex items-center space-x-1"
+              className="px-2.5 sm:px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition flex items-center space-x-1"
               title="Open full HTML invoice in new tab"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>HTML View</span>
+              <span className="hidden sm:inline">HTML View</span>
             </a>
 
             <button

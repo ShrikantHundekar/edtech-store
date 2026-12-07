@@ -23,7 +23,7 @@ export const App: React.FC = () => {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
-          <div className="min-h-screen bg-slate-50 flex flex-col text-slate-900">
+          <div className="min-h-screen bg-slate-50 flex flex-col text-slate-900 overflow-x-clip">
             <Navbar />
             <main className="flex-1">
               <Routes>

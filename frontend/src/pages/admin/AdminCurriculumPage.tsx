@@ -305,16 +305,16 @@ export const AdminCurriculumPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs font-black uppercase tracking-widest text-purple-600 bg-purple-50 px-3 py-1 rounded-full">
               Admin Management Console
             </span>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300 hidden sm:inline">|</span>
             <Link
               to="/admin/products"
               className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
             >
-              Products & Pricing &rarr;
+              Products &amp; Pricing &rarr;
             </Link>
             <Link
               to="/admin/banners"
@@ -323,7 +323,7 @@ export const AdminCurriculumPage: React.FC = () => {
               Hero Banners &rarr;
             </Link>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
             Curriculum Structure Management
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -333,7 +333,7 @@ export const AdminCurriculumPage: React.FC = () => {
 
         <button
           onClick={() => openCreateModal(activeTab)}
-          className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer shrink-0"
+          className="w-full sm:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add New {activeTab.slice(0, -1)}</span>
@@ -365,7 +365,7 @@ export const AdminCurriculumPage: React.FC = () => {
 
       {/* Hierarchy Level Navigation Tabs */}
       <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-2xl w-fit">
+        <div className="flex items-center space-x-1.5 sm:space-x-2 bg-slate-100 p-1.5 rounded-2xl w-full sm:w-fit overflow-x-auto scrollbar-none">
           {(['BOARDS', 'CLASSES', 'SUBJECTS', 'CHAPTERS'] as TabType[]).map((tab) => (
             <button
               key={tab}
@@ -375,7 +375,7 @@ export const AdminCurriculumPage: React.FC = () => {
                   setSearchQuery('');
                 });
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === tab
                   ? 'bg-white text-indigo-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -415,7 +415,177 @@ export const AdminCurriculumPage: React.FC = () => {
             <p className="text-xs text-slate-400 font-medium">Loading curriculum structure...</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Card Layout (< md) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {activeTab === 'BOARDS' &&
+                boards
+                  .filter((b) => !searchQuery.trim() || b.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((b) => (
+                    <div key={b.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-slate-900 text-sm">{b.name}</p>
+                          <p className="text-[11px] font-mono text-slate-400">{b.slug}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 shrink-0">
+                          {b.classes_count ?? 0} Classes
+                        </span>
+                      </div>
+                      {b.description && <p className="text-xs text-slate-600 line-clamp-2">{b.description}</p>}
+                      <div className="flex justify-end space-x-2 pt-1">
+                        <button
+                          onClick={() => openEditModal(b, 'BOARDS')}
+                          className="p-2 text-indigo-600 bg-indigo-50 rounded-xl"
+                          title="Edit Board"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(b.id, 'BOARDS', b.name)}
+                          className="p-2 text-rose-600 bg-rose-50 rounded-xl"
+                          title="Delete Board"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+              {activeTab === 'CLASSES' &&
+                classes
+                  .filter((c) => !searchQuery.trim() || c.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((c) => (
+                    <div key={c.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-slate-900 text-sm">{c.name}</p>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[11px] font-bold rounded-md">
+                              {c.board_name || `Board #${c.board}`}
+                            </span>
+                            <span className="text-[11px] font-mono text-slate-400">{c.slug}</span>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">
+                          {c.subjects_count ?? 0} Subjects
+                        </span>
+                      </div>
+                      <div className="flex justify-end space-x-2 pt-1">
+                        <button
+                          onClick={() => openEditModal(c, 'CLASSES')}
+                          className="p-2 text-indigo-600 bg-indigo-50 rounded-xl"
+                          title="Edit Class"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(c.id, 'CLASSES', c.name)}
+                          className="p-2 text-rose-600 bg-rose-50 rounded-xl"
+                          title="Delete Class"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+              {activeTab === 'SUBJECTS' &&
+                subjects
+                  .filter((s) => !searchQuery.trim() || s.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((s) => (
+                    <div key={s.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-slate-900 text-sm">{s.name}</p>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {s.class_name} &bull; {s.board_name || 'CBSE'}
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 shrink-0">
+                          {s.chapters_count ?? 0} Ch
+                        </span>
+                      </div>
+                      <div className="flex justify-end space-x-2 pt-1">
+                        <button
+                          onClick={() => openEditModal(s, 'SUBJECTS')}
+                          className="p-2 text-indigo-600 bg-indigo-50 rounded-xl"
+                          title="Edit Subject"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(s.id, 'SUBJECTS', s.name)}
+                          className="p-2 text-rose-600 bg-rose-50 rounded-xl"
+                          title="Delete Subject"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+              {activeTab === 'CHAPTERS' &&
+                chapters
+                  .filter((ch) => !searchQuery.trim() || ch.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map((ch) => (
+                    <div key={ch.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] font-black text-slate-400 uppercase">Ch {ch.chapter_number}</span>
+                          <p className="font-bold text-slate-900 text-sm">{ch.title}</p>
+                          <span className="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-[11px] font-semibold rounded-md text-slate-700">
+                            {ch.subject_name}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-slate-600 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 shrink-0">
+                          {ch.materials_count ?? 0} PDF(s)
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFreeSample(ch)}
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide transition cursor-pointer ${
+                            ch.is_free_sample
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          <Sparkles className={`w-3 h-3 mr-1 ${ch.is_free_sample ? 'text-amber-600' : 'text-slate-400'}`} />
+                          <span>{ch.is_free_sample ? 'FREE SAMPLE' : 'STANDARD'}</span>
+                        </button>
+
+                        <div className="flex items-center space-x-1.5">
+                          <button
+                            onClick={() => setUploadingChapter(ch)}
+                            className="p-2 text-indigo-600 bg-indigo-50 rounded-xl"
+                            title="Upload PDF Material"
+                          >
+                            <UploadCloud className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => openEditModal(ch, 'CHAPTERS')}
+                            className="p-2 text-slate-600 bg-slate-100 rounded-xl"
+                            title="Edit Chapter"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(ch.id, 'CHAPTERS', ch.title)}
+                            className="p-2 text-rose-600 bg-rose-50 rounded-xl"
+                            title="Delete Chapter"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+            </div>
+
+            {/* Desktop Table Layout (>= md, unchanged) */}
+            <div className="hidden md:block overflow-x-auto">
             {/* BOARDS TAB */}
             {activeTab === 'BOARDS' && (
               <table className="w-full text-left text-xs">
@@ -629,13 +799,14 @@ export const AdminCurriculumPage: React.FC = () => {
               </table>
             )}
           </div>
+          </>
         )}
       </div>
 
       {/* CREATE / EDIT MODAL */}
       {modalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 animate-in fade-in-50">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4 animate-in fade-in-50">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-8 border border-slate-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <h3 className="text-lg font-bold text-slate-900">
                 {editingItem ? 'Edit' : 'Create New'} {modalType.charAt(0) + modalType.slice(1).toLowerCase()}

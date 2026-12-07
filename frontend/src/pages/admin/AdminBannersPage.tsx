@@ -72,11 +72,11 @@ export const AdminBannersPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <div className="flex items-center space-x-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
                   Admin Workspace
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="text-slate-300 hidden sm:inline">|</span>
                 <Link
                   to="/admin/curriculum"
                   className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
@@ -90,7 +90,7 @@ export const AdminBannersPage: React.FC = () => {
                   Products &rarr;
                 </Link>
               </div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1 flex items-center space-x-2">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5 flex items-center space-x-2">
                 <span>Promotional Hero Banners</span>
                 <span className="text-base font-normal text-slate-400">({banners.length})</span>
               </h1>
@@ -102,7 +102,7 @@ export const AdminBannersPage: React.FC = () => {
                   setEditingBanner(null);
                   setIsModalOpen(true);
                 }}
-                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center space-x-2"
+                className="w-full sm:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center justify-center space-x-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Banner</span>
@@ -222,7 +222,7 @@ export const AdminBannersPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="pt-2 flex items-center space-x-2">
+                    <div className="pt-2 flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => handleToggleActive(banner)}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center space-x-1.5 transition-colors ${

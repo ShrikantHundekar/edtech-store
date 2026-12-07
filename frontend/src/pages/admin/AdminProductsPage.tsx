@@ -162,11 +162,11 @@ export const AdminProductsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <div className="flex items-center space-x-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
                   Admin Workspace
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="text-slate-300 hidden sm:inline">|</span>
                 <Link
                   to="/admin/curriculum"
                   className="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
@@ -180,7 +180,7 @@ export const AdminProductsPage: React.FC = () => {
                   Hero Banners &rarr;
                 </Link>
               </div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1 flex items-center space-x-2">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5 flex items-center space-x-2">
                 <span>Products & Pricing Configuration</span>
                 <span className="text-base font-normal text-slate-400">({products.length})</span>
               </h1>
@@ -192,7 +192,7 @@ export const AdminProductsPage: React.FC = () => {
                   setEditingProduct(null);
                   setIsModalOpen(true);
                 }}
-                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition-all flex items-center space-x-2"
+                className="w-full sm:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center space-x-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create Product</span>
@@ -297,7 +297,133 @@ export const AdminProductsPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <>
+            {/* Mobile Card Layout (< md) */}
+            <div className="md:hidden space-y-3">
+              {filteredProducts.map((p) => {
+                const effectivePaise = p.current_price_paise ?? p.price_paise ?? 0;
+                return (
+                  <div
+                    key={p.id}
+                    className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-slate-900 text-sm leading-snug">{p.title}</h3>
+                        <p className="text-[11px] text-slate-400 font-mono truncate mt-0.5">/{p.slug}</p>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                          p.is_active
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }`}
+                      >
+                        {p.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {getProductTypeBadge(
+                        p.product_type,
+                        (p as { product_type_display?: string }).product_type_display || p.product_type
+                      )}
+                      <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+                        {p.access_duration}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2">
+                      {p.board_name && <span className="font-semibold text-slate-800">{p.board_name}</span>}
+                      {p.class_name && <span> &bull; {p.class_name}</span>}
+                      {p.subject_name && <span> &bull; {p.subject_name}</span>}
+                      {p.chapter_title && <span className="text-slate-500 block mt-0.5">Ch: {p.chapter_title}</span>}
+                      {!p.board_name && !p.class_name && !p.subject_name && (
+                        <span className="text-slate-400 italic">No scope linked</span>
+                      )}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      {quickPriceId === p.id ? (
+                        <div className="flex items-center space-x-1.5 flex-1">
+                          <span className="font-bold text-xs text-slate-500">₹</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={quickPriceInput}
+                            onChange={(e) => setQuickPriceInput(e.target.value)}
+                            className="w-24 px-2 py-1 text-xs border border-indigo-400 rounded-lg outline-none font-bold"
+                            autoFocus
+                          />
+                          <button
+                            disabled={updatingPrice}
+                            onClick={() => handleQuickPriceSave(p.id)}
+                            className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold"
+                          >
+                            {updatingPrice ? '...' : 'Save'}
+                          </button>
+                          <button
+                            onClick={() => setQuickPriceId(null)}
+                            className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center space-x-2">
+                          <div>
+                            <span className="font-black text-slate-900 text-base">
+                              {p.product_type === 'FREE_SAMPLE'
+                                ? '₹0.00'
+                                : `₹${(effectivePaise / 100).toFixed(2)}`}
+                            </span>
+                            <span className="text-[11px] text-slate-400 font-mono block">
+                              {effectivePaise} paise
+                            </span>
+                          </div>
+                          {p.product_type !== 'FREE_SAMPLE' && (
+                            <button
+                              onClick={() => {
+                                setQuickPriceId(p.id);
+                                setQuickPriceInput((effectivePaise / 100).toString());
+                              }}
+                              title="Quick price update"
+                              className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg bg-slate-100 hover:bg-indigo-50 transition-colors"
+                            >
+                              <DollarSign className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="flex items-center space-x-1.5 shrink-0">
+                        <button
+                          onClick={() => {
+                            setEditingProduct(p);
+                            setIsModalOpen(true);
+                          }}
+                          className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors"
+                          title="Edit Product"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(p.id, p.title)}
+                          className="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors"
+                          title="Delete Product"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table Layout (>= md, unchanged) */}
+            <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -437,6 +563,7 @@ export const AdminProductsPage: React.FC = () => {
               </table>
             </div>
           </div>
+          </>
         )}
       </div>
 

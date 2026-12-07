@@ -220,20 +220,42 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2">
+        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 max-h-[calc(100vh-4rem)] overflow-y-auto shadow-lg">
+          {isAuthenticated && user && (
+            <div className="flex items-center space-x-3 px-3 py-2.5 mb-2 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm shrink-0">
+                {user.full_name ? user.full_name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-slate-900 truncate">
+                  {user.full_name || user.email.split('@')[0]}
+                </span>
+                <span className="block text-[10px] text-slate-500 capitalize">
+                  {user.role.toLowerCase()} &bull; {user.email}
+                </span>
+              </div>
+            </div>
+          )}
+
           {!isAdmin ? (
             <>
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/') ? 'text-indigo-600 bg-indigo-50' : 'text-slate-800 hover:bg-slate-50'
+                }`}
               >
                 Curriculum Store
               </Link>
               <Link
                 to="/products"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/products') || location.pathname.startsWith('/products/')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-slate-800 hover:bg-slate-50'
+                }`}
               >
                 All Products
               </Link>
@@ -242,14 +264,18 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/library"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                      isActive('/library') ? 'text-indigo-600 bg-indigo-50' : 'text-slate-800 hover:bg-slate-50'
+                    }`}
                   >
                     My Library
                   </Link>
                   <Link
                     to="/orders"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                      isActive('/orders') ? 'text-indigo-600 bg-indigo-50' : 'text-slate-800 hover:bg-slate-50'
+                    }`}
                   >
                     Order History
                   </Link>
@@ -261,21 +287,44 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/admin/curriculum"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold text-purple-700 bg-purple-50"
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/admin/curriculum')
+                    ? 'text-purple-700 bg-purple-100/80'
+                    : 'text-purple-700 bg-purple-50/70 hover:bg-purple-50'
+                }`}
               >
                 Curriculum Tree
               </Link>
               <Link
                 to="/admin/products"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold text-purple-700 bg-purple-50"
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/admin/products')
+                    ? 'text-purple-700 bg-purple-100/80'
+                    : 'text-purple-700 bg-purple-50/70 hover:bg-purple-50'
+                }`}
               >
-                Products & Pricing
+                Products &amp; Pricing
+              </Link>
+              <Link
+                to="/admin/banners"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/admin/banners')
+                    ? 'text-purple-700 bg-purple-100/80'
+                    : 'text-purple-700 bg-purple-50/70 hover:bg-purple-50'
+                }`}
+              >
+                Hero Banners
               </Link>
               <Link
                 to="/products"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  isActive('/products') || location.pathname.startsWith('/products/')
+                    ? 'text-slate-900 bg-slate-100'
+                    : 'text-slate-800 hover:bg-slate-50'
+                }`}
               >
                 Store Catalog Preview
               </Link>
