@@ -20,10 +20,10 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      <div className="w-full px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between h-16">
+      <div className="w-full px-5 sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between gap-4 h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2.5 group">
+          <Link to="/" className="flex items-center space-x-2.5 group shrink-0">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-200 group-hover:scale-105 transition-transform">
               🎓
             </div>
@@ -135,7 +135,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Action Icons & Auth */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden md:flex items-center space-x-3 shrink-0">
             {!isAdmin && (
               <Link
                 to="/cart"
@@ -179,16 +179,16 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
+              <div className="flex items-center space-x-2 pl-2 border-l border-slate-200 shrink-0">
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 rounded-xl transition-colors"
+                  className="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 rounded-xl transition-colors whitespace-nowrap"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-colors"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-colors whitespace-nowrap"
                 >
                   Register
                 </Link>
