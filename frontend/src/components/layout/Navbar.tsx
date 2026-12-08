@@ -20,7 +20,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      <div className="w-full px-6 sm:px-12 lg:px-20">
+      <div className="w-full px-5 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between gap-4 h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2.5 group shrink-0">
@@ -179,16 +179,16 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-3 pl-3 pr-1 border-l border-slate-200 shrink-0">
+              <div className="flex items-center space-x-2.5 pl-2.5 border-l border-slate-200 shrink-0">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 rounded-xl transition-colors whitespace-nowrap"
+                  className="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 rounded-xl transition-colors whitespace-nowrap"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-colors whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-colors whitespace-nowrap"
                 >
                   Register
                 </Link>
